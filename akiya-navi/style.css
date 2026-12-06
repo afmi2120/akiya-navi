@@ -1,0 +1,331 @@
+/* あきやナビの画面。値は DESIGN.md(リポジトリ直下)の YAML をそのまま変数にした。
+   画面(@media screen)と印刷(@media print)は、別々に書く。印刷の紙の寸法は、画面の作り直しの前と同じ。 */
+:root{
+  --c-primary:#115a36;--c-primary-hover:#0c472a;--c-button:#1a7f4b;--c-button-hover:#115a36;--c-primary-soft:#e6f5ec;
+  --c-text:#1a1a1a;--c-text-sub:#4d4d4d;--c-border-control:#767676;--c-border-divider:#cccccc;
+  --c-surface:#ffffff;--c-background:#f2f2f2;--c-link:#00118f;--c-focus:#ffd43d;
+  --c-caution-bg:#fbf5e0;--c-caution-text:#806300;--c-error:#ce0000;
+  --font:'Noto Sans JP','Hiragino Sans','Yu Gothic UI','Yu Gothic',Meiryo,sans-serif;
+  --fs-display:2rem;--fs-heading:1.5rem;--fs-subheading:1.25rem;--fs-body:1.125rem;--fs-small:1rem;
+  --r-control:8px;--r-card:12px;
+  --s-xs:.5rem;--s-sm:1rem;--s-md:1.5rem;--s-lg:2.5rem;--s-xl:4rem;
+  --h-button:3.5rem;--h-option:4rem;--w-text:40rem;--w-wide:75rem;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+
+@media screen{
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--c-background);color:var(--c-text);font-family:var(--font);font-size:var(--fs-body);line-height:1.7;letter-spacing:.02em;overflow-wrap:anywhere}
+h1,h2,h3,h4,p,ul,dl{margin:0}
+h2,h3,h4{font-weight:700}
+button,input{font:inherit;letter-spacing:inherit;color:inherit}
+a{color:var(--c-link);text-decoration:underline;text-underline-offset:.2em}
+strong{font-weight:700}
+button,summary,label{-webkit-tap-highlight-color:transparent}
+/* 日本語は、文節の切れ目で折り返す。見出しは行の長さをそろえ、段落は最後の行に1字だけ残さない */
+h1,h2,h3,h4,p,li,dt,dd,summary,button,label{word-break:auto-phrase}
+h2,h3,.qtitle{text-wrap:balance}
+p,li{text-wrap:pretty}
+
+/* 焦点の輪: DADS のとおり、黄色と黒の2重(どの背景の上でも見える) */
+:focus-visible{outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--c-focus)}
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,p[tabindex="-1"]:focus,main:focus{outline:none;box-shadow:none}
+.check:has(input:focus-visible){outline:4px solid #000;outline-offset:2px;box-shadow:0 0 0 2px var(--c-focus)}
+.check input:focus-visible{outline:none;box-shadow:none}
+
+.skip-link{position:absolute;left:var(--s-sm);top:-100px;z-index:10;padding:var(--s-xs) var(--s-sm);background:var(--c-surface);color:var(--c-link);font-size:var(--fs-small)}
+.skip-link:focus{top:var(--s-xs)}
+
+/* 枠組み */
+.site-header{background:var(--c-surface);border-bottom:1px solid var(--c-border-divider)}
+.brand{max-width:calc(var(--w-text) + 2 * var(--s-md));margin:0 auto;padding:.375rem var(--s-md);display:flex;align-items:center;gap:var(--s-xs)}
+.brand img{flex:none}
+.brand-link{display:flex;align-items:center;gap:var(--s-xs);color:inherit;text-decoration:none;border-radius:var(--r-control)}
+/* 文字の大きさの切り替え(画面の右上) */
+/* 中が、このファイルの px の値のまま(100%)。小は90%、大は120% */
+html[data-size="s"]{font-size:90%}
+html[data-size="l"]{font-size:120%}
+/* 3択のスイッチ: 灰色の溝の中で、選んだ所だけ緑の丸のつまみになる(動きは付けない) */
+.size-switch{margin-left:auto;display:flex;align-items:center;gap:var(--s-xs)}
+.size-label{font-size:var(--fs-small);color:var(--c-text-sub);white-space:nowrap}
+.size-track{display:flex;padding:3px;background:var(--c-background);border:1px solid var(--c-border-control);border-radius:999px}
+.size-switch button{min-width:2.25rem;min-height:2.25rem;padding:0;border:0;border-radius:999px;background:transparent;color:var(--c-text);font-size:var(--fs-small);font-weight:400;line-height:1}
+.size-switch button[data-size="m"]{font-size:1.125rem}
+.size-switch button[data-size="l"]{font-size:1.25rem}
+.size-switch button[aria-pressed=true]{background:var(--c-button);color:#fff;font-weight:700}
+.brand h1{font-size:var(--fs-subheading);line-height:1.6;letter-spacing:.02em;color:var(--c-text)}
+main{display:block;max-width:calc(var(--w-text) + 2 * var(--s-md));margin:0 auto;padding:var(--s-md) var(--s-md) var(--s-lg)}
+.site-footer{max-width:var(--w-text);margin:var(--s-lg) auto 0;padding:var(--s-xs) 0 var(--s-sm);border-top:1px solid var(--c-border-divider);display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s-xs) var(--s-md);font-size:var(--fs-small);line-height:1.75;color:var(--c-text-sub)}
+.hint{font-size:var(--fs-small);line-height:1.75;color:var(--c-text-sub)}
+.hint:empty{display:none}
+
+/* ボタン */
+button{cursor:pointer;min-height:var(--h-button);padding:.75rem var(--s-md);border-radius:var(--r-control);font-size:var(--fs-body);font-weight:700;line-height:1.4;text-align:center}
+.primary{background:var(--c-button);color:#fff;border:2px solid var(--c-button)}
+.primary:disabled{cursor:default;background:var(--c-background);color:var(--c-text-sub);border-color:var(--c-border-divider)}
+.secondary{background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border-control)}
+
+/* トップ: 白いカード1枚を中央に。帯の題、1文の説明、確かめの3点、はじめる */
+.start-card{max-width:36rem;margin:0 auto;padding:var(--s-lg) var(--s-md);background:var(--c-surface);border-radius:var(--r-card);text-align:center}
+.start-band{margin:0 0 var(--s-md);padding:var(--s-sm);background:var(--c-primary-soft);font-size:1.875rem;line-height:1.5}
+.start-lead{margin:0 0 var(--s-md);font-size:1.25rem;line-height:1.7}
+.assurance{display:inline-flex;flex-direction:column;list-style:none;padding:0;margin:0 0 var(--s-lg);text-align:left}
+.assurance li{position:relative;padding:.5rem 0 .5rem 2rem;border-bottom:1px dotted var(--c-border-control);font-size:var(--fs-body);line-height:1.7}
+.assurance li::before{content:"";position:absolute;left:0;top:50%;width:1.25rem;height:1.25rem;margin-top:-.625rem;border-radius:50%;background:var(--c-button)}
+.assurance li::after{content:"";position:absolute;left:.44rem;top:50%;width:.3rem;height:.6rem;margin-top:-.4rem;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.start-actions{display:flex;flex-direction:column;align-items:center;gap:var(--s-xs)}
+.start-actions button{width:100%;font-size:1.25rem}
+.start-sample{display:none}
+/* トップだけ: カードを画面の上下の中央に、画面の下の帯を画面の最下部に置く */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+main{flex:1 0 auto;width:100%}
+main:has(>#start-view:not([hidden])){display:flex;flex-direction:column;justify-content:center;padding-top:var(--s-md);padding-bottom:var(--s-md)}
+main:has(>#start-view:not([hidden]))~.site-footer{margin-top:0}
+.site-footer{width:calc(100% - 2 * var(--s-md))}
+
+/* 使い方・通信とプライバシー(画面の下のリンクから) */
+#guide-view>h2{font-size:var(--fs-heading);line-height:1.5;margin:0 0 var(--s-md)}
+#guide-view>h3{font-size:var(--fs-subheading);line-height:1.6;margin:var(--s-lg) 0 var(--s-xs)}
+#guide-view>p+p{margin-top:var(--s-xs)}
+.guide-list{margin:0;padding-left:1.5em}
+.guide-list li+li{margin-top:.25rem}
+.guide-sample{margin:var(--s-xs) 0 0}
+/* 見本は縮めて、1枚の紙として見せる(読み上げない飾り。本物の相談メモは結果の画面に出る) */
+.guide-sample,.start-sample{width:min(560px,100%)}
+.sample-paper{zoom:.72;pointer-events:none;user-select:none}
+html[data-size="s"] .sample-paper{zoom:.8}
+html[data-size="l"] .sample-paper{zoom:.6}
+.guide-actions{margin-top:var(--s-lg)}
+
+/* 折りたたみ */
+details{background:var(--c-surface);border:1px solid var(--c-border-control);border-radius:var(--r-control)}
+details+details{margin-top:var(--s-xs)}
+summary{list-style:none;cursor:pointer;min-height:var(--h-button);display:flex;align-items:center;justify-content:space-between;gap:var(--s-sm);padding:.75rem var(--s-sm);color:var(--c-primary);font-weight:700;line-height:1.5}
+summary::-webkit-details-marker{display:none}
+.toggle{flex:none;font-size:var(--fs-small);font-weight:400;color:var(--c-text-sub);white-space:nowrap}
+details[open]>summary .when-closed,details:not([open])>summary .when-open{display:none}
+details[open]>summary{border-bottom:1px solid var(--c-border-divider)}
+.details-body{padding:var(--s-sm)}
+.details-body>p+p{margin-top:var(--s-xs)}
+
+/* 質問 */
+/* 進み具合: 中央に「質問 1 / 6」の札、その下に質問の数で区切った棒と、今の位置のチェックの丸 */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.question-top{text-align:center;margin:0 0 var(--s-md)}
+.step-pill{display:inline-block;margin:0 0 var(--s-sm);padding:.25rem 1.25rem;border-radius:999px;background:var(--c-button);color:#fff;font-weight:700;font-size:var(--fs-body);line-height:1.6;font-variant-numeric:tabular-nums}
+.step-track{position:relative;margin:0 .875rem}
+.step-segs{display:flex;gap:3px;height:8px;border-radius:999px;overflow:hidden}
+.step-segs span{flex:1;background:var(--c-primary-soft);box-shadow:inset 0 0 0 1px #b9dcc6}
+.step-segs span.done{background:var(--c-button);box-shadow:none}
+.step-knob{position:absolute;top:50%;width:1.75rem;height:1.75rem;margin:-.875rem 0 0 -.875rem;border-radius:50%;background:var(--c-surface);border:2px solid var(--c-button)}
+.step-knob::after{content:"";position:absolute;left:.52rem;top:.3rem;width:.35rem;height:.65rem;border:solid var(--c-button);border-width:0 2px 2px 0;transform:rotate(45deg)}
+/* 1つ選ぶか、いくつ選べるか(質問の上の札) */
+.select-kind{display:table;margin:var(--s-sm) auto var(--s-xs);padding:.125rem 1rem;border:1px solid var(--c-button);border-radius:999px;color:var(--c-button);font-size:var(--fs-small);font-weight:700;line-height:1.75}
+#progress-text{font-weight:700;color:inherit;font-variant-numeric:tabular-nums}
+.qtitle{font-size:var(--fs-heading);line-height:1.5;margin:0 0 var(--s-sm);text-align:center}
+.question-help{font-size:var(--fs-small);line-height:1.75;color:var(--c-text-sub);margin:calc(-1 * var(--s-xs)) 0 var(--s-sm);text-align:center}
+.opts{display:flex;flex-direction:column;gap:var(--s-xs)}
+.opt{display:flex;align-items:center;gap:.75rem;width:100%;min-height:var(--h-option);padding:.75rem var(--s-sm);background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border-control);font-weight:400;text-align:left;line-height:1.5}
+.option-mark{flex:none;width:1.5rem;height:1.5rem;border:2px solid var(--c-border-control);border-radius:50%;display:grid;place-items:center;background:var(--c-surface)}
+.opt[aria-pressed=true]{background:var(--c-primary-soft);border:2px solid var(--c-primary);padding:calc(.75rem - 1px) calc(var(--s-sm) - 1px);font-weight:700}
+.opt[aria-pressed=true] .option-mark{border-color:var(--c-primary)}
+.opt[aria-pressed=true] .option-mark::after{content:"";width:.75rem;height:.75rem;border-radius:50%;background:var(--c-primary)}
+.question-controls{display:flex;gap:var(--s-xs);margin-top:var(--s-md)}
+.question-controls button{flex:1 1 0;min-width:0;padding:.5rem}
+.question-controls .primary{flex-grow:1.15}
+/* 1問目: 福井県の地図(2026-12-03)。選ぶ前は明るい緑、選んだ市町村は主の緑に白い字。幅はほかの質問と同じ列 */
+.mun-map svg{display:block;width:100%;height:auto;max-height:min(52vh,30rem);margin:0 auto;overflow:visible}
+.mun-area{fill:#8fd19e;stroke:#fff;stroke-width:2;stroke-linejoin:round;cursor:pointer;outline:none}
+.mun-area.on{fill:var(--c-primary)}
+.mun-focus{fill:none;pointer-events:none;stroke-linejoin:round}
+.mun-focus-outer{stroke:var(--c-text);stroke-width:8}
+.mun-focus-inner{stroke:var(--c-focus);stroke-width:4}
+.mun-label{font-size:15px;font-weight:700;fill:var(--c-text);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;text-anchor:middle;dominant-baseline:central;pointer-events:none;letter-spacing:0}
+.mun-label.on{fill:#fff;stroke:var(--c-primary)}
+.mun-area.hover:not(.on){fill:var(--c-button)}
+.mun-label.hover:not(.on){fill:#fff;stroke:var(--c-button)}
+/* 意向の「その他:」の行: 選択肢の札の中に、下線だけの入力欄(Google フォームの形) */
+.opt-other{display:flex;align-items:center;gap:var(--s-xs);min-height:var(--h-option);padding-right:var(--s-sm);background:var(--c-surface);border:1px solid var(--c-border-control);border-radius:var(--r-control)}
+.opt-other>.opt{flex:none;width:auto;min-height:0;border:0;background:transparent;padding:.75rem 0 .75rem var(--s-sm)}
+.opt-other>.opt[aria-pressed=true]{border:0;padding:.75rem 0 .75rem var(--s-sm)}
+.opt-other:has(.opt[aria-pressed=true]){background:var(--c-primary-soft);border:2px solid var(--c-primary);padding-right:calc(var(--s-sm) - 1px)}
+#intent-other{flex:1;min-width:0;min-height:2.5rem;padding:.25rem .25rem;border:0;border-bottom:2px solid var(--c-border-control);border-radius:0;background:transparent;font:inherit;color:var(--c-text)}
+/* 入力中は、太い枠の代わりに、下線を緑で太くする(2026-11-29、北川さん。どこに書いているかは下線で分かる) */
+#intent-other:focus,#intent-other:focus-visible{outline:none;box-shadow:none;border-bottom:3px solid var(--c-button);padding-bottom:calc(.25rem - 1px)}
+.other-count{flex:none;font-size:var(--fs-small);color:var(--c-text-sub);font-variant-numeric:tabular-nums;min-width:3.2em;text-align:right}
+/* 薄字の「簡潔に」: 本文より薄く、書き始める(入力欄に入る)と消す(2026-11-29、北川さん) */
+#intent-other::placeholder{color:#949494;opacity:1}
+#intent-other:focus::placeholder{color:transparent}
+.feedback{margin:var(--s-xs) 0 0;font-size:var(--fs-small);line-height:1.75;color:var(--c-text)}
+.feedback:empty{display:none}
+.question-footer{margin-top:var(--s-sm)}
+.question-footer:has(button[hidden]){display:none}
+.question-footer button{width:100%}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--s-xs)}
+.check{display:flex;align-items:center;gap:.75rem;min-height:var(--h-option);padding:.75rem var(--s-sm);background:var(--c-surface);border:1px solid var(--c-border-control);border-radius:var(--r-control);cursor:pointer;line-height:1.5}
+.check input{flex:none;width:1.5rem;height:1.5rem;margin:0;accent-color:var(--c-primary)}
+.check:has(input:checked){background:var(--c-primary-soft);border:2px solid var(--c-primary);padding:calc(.75rem - 1px) calc(var(--s-sm) - 1px);font-weight:700}
+.check:has(input:disabled){cursor:default;background:var(--c-background);color:var(--c-text-sub);border-color:var(--c-border-divider)}
+.row:empty{display:none}
+
+/* 結果 */
+#result-title{font-size:var(--fs-display);line-height:1.5;letter-spacing:.01em;margin:0 0 var(--s-xs)}
+#result-message{margin:0 0 var(--s-md)}
+.scope-note{margin:0 0 var(--s-md);padding:var(--s-sm);background:var(--c-surface);border:1px solid var(--c-border-divider);border-radius:var(--r-card);font-size:var(--fs-small);line-height:1.75}
+.scope-note:empty{display:none}
+.first-step{background:var(--c-primary-soft);border-radius:var(--r-card);padding:var(--s-md);margin:0 0 var(--s-md)}
+.first-step .label{font-size:var(--fs-small);font-weight:700;line-height:1.75;color:var(--c-primary)}
+.first-step h3{font-size:var(--fs-subheading);line-height:1.6;margin:0 0 var(--s-xs)}
+.first-step p{font-size:var(--fs-small);line-height:1.75}
+.first-step .first-step-link{margin-top:var(--s-xs)}
+.print-actions{margin:0 0 var(--s-md)}
+.print-actions button{width:100%}
+.print-actions .hint{margin-top:var(--s-xs)}
+#tabs{display:flex;gap:var(--s-xs)}
+#tabs button{flex:1 1 0;min-width:0;background:var(--c-surface);color:var(--c-primary);border:1px solid var(--c-border-control)}
+#tabs button[aria-selected=false]{font-weight:400}
+#tabs button[aria-selected=true]{background:var(--c-primary-soft);color:var(--c-text);border:2px solid var(--c-primary)}
+#kind-note{margin:var(--s-xs) 0 0}
+#paper{margin-top:var(--s-sm)}
+#paper-limit,#handwrite-note{margin:var(--s-xs) 0 0}
+.print-again{margin-top:var(--s-md)}
+.print-again>button{width:100%}
+.print-again details{margin-top:var(--s-xs)}
+.result-more{margin-top:var(--s-xl)}
+.result-more h2{font-size:var(--fs-heading);line-height:1.5;margin:0 0 var(--s-sm)}
+.result-actions{display:flex;flex-direction:column;gap:var(--s-xs);margin-top:var(--s-lg)}
+.result-actions>button{width:100%}
+.result-actions>.hint{margin-bottom:var(--s-xs)}
+.confirm{padding:var(--s-sm);background:var(--c-caution-bg);border-radius:var(--r-card)}
+.confirm p{margin:0 0 var(--s-xs)}
+.confirm-actions{display:flex;flex-wrap:wrap;gap:var(--s-xs)}
+.confirm-actions button{flex:1 1 10rem}
+#result-disclaimer{margin-top:var(--s-lg)}
+
+/* 回答の一覧(押すと、その質問に戻って直せる) */
+#summary{display:flex;flex-direction:column;gap:var(--s-xs);margin-top:var(--s-xs)}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:var(--s-sm);width:100%;background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border-control);font-weight:400;text-align:left}
+.chip::after{content:"直す";flex:none;color:var(--c-primary);font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.chip.unset{color:var(--c-text-sub)}
+
+/* 制度と手順(参考情報) */
+.notice{margin:0 0 var(--s-sm);padding:var(--s-sm);background:var(--c-caution-bg);border-radius:var(--r-card);font-size:var(--fs-small);line-height:1.75;color:var(--c-text)}
+.notice-title{font-size:var(--fs-body);font-weight:700;color:var(--c-caution-text);margin:0 0 .25rem}
+.info{margin:0 0 var(--s-sm);padding:var(--s-sm);background:var(--c-background);border-radius:var(--r-card);font-size:var(--fs-small);line-height:1.75}
+#detail-box h3{font-size:var(--fs-subheading);line-height:1.6;margin:var(--s-md) 0 0}
+.card{padding:var(--s-sm) 0 var(--s-md);border-bottom:1px solid var(--c-border-divider)}
+.card h4{font-size:var(--fs-body);line-height:1.7;margin:0 0 .25rem}
+.card p,.card ul{margin:var(--s-xs) 0 0}
+.card details{margin-top:var(--s-sm)}
+.badge{display:inline-block;padding:0 var(--s-xs);font-size:var(--fs-small);line-height:1.75;background:var(--c-caution-bg);border:1px solid var(--c-caution-text);border-radius:var(--r-control)}
+.badge.ok{background:var(--c-primary-soft);border-color:var(--c-primary);font-weight:700}
+.conds{padding-left:1.5em}
+.conds li+li{margin-top:.25rem}
+.domain{margin-left:.25em;font-size:var(--fs-small);color:var(--c-text-sub)}
+#docs ul,#about,#measures details ul{padding-left:1.5em}
+#net:not(:empty){margin-top:var(--s-md);padding:var(--s-sm);background:var(--c-surface);border:1px solid var(--c-border-divider);border-radius:var(--r-card)}
+
+/* 画面の上の相談メモ: 白い紙に黒い字と罫線(印刷と同じ調子) */
+.paper{background:var(--c-surface);color:var(--c-text);border:1px solid var(--c-border-divider);padding:var(--s-md);font-size:var(--fs-small);line-height:1.6}
+.paper header{margin-bottom:var(--s-sm)}
+.paper h3{font-size:var(--fs-subheading);line-height:1.5}
+.paper h4{font-size:var(--fs-small);margin:0 0 .25rem;border-bottom:1px solid var(--c-text)}
+.paper p,.paper ul,.paper dl{margin:.25rem 0}
+.psec{margin:var(--s-sm) 0}
+.pdate,.pnote{color:var(--c-text-sub)}
+.pstatus{display:grid;grid-template-columns:minmax(6.5rem,auto) 1fr;gap:.25rem var(--s-sm)}
+.pstatus dt{font-weight:700}
+.pstatus dd{margin:0}
+.checks{list-style:none;padding:0}
+.hw{display:flex;align-items:flex-end;gap:var(--s-xs);margin:.75rem 0}
+/* 手書き欄: 項目名の幅をそろえ、罫線の左端を1本の縦の線にそろえる(2026-12-03、北川さん) */
+.hw>span:first-child{flex:none;width:7.5em}
+.rule{flex:1;min-width:20px;border-bottom:1px solid var(--c-text);min-height:1.3em}
+.hw2{margin-top:0}
+.ghost{visibility:hidden}
+.pfooter{border-top:1px solid var(--c-text);padding-top:.25rem;margin-top:var(--s-sm)}
+
+/* マウスのある端末だけ、なぞった色を付ける(タッチの端末では、押したあとに色が残らないように) */
+@media (hover:hover) and (pointer:fine){
+  .primary:hover:not(:disabled){background:var(--c-button-hover);border-color:var(--c-button-hover)}
+  .secondary:hover,#tabs button[aria-selected=false]:hover{background:var(--c-background)}
+  .opt:hover,.chip:hover,.check:hover:not(:has(input:disabled)){border-color:var(--c-text)}
+  .opt[aria-pressed=false]:hover,.chip:hover,.check:hover:not(:has(input:checked)):not(:has(input:disabled)){background:var(--c-background)}
+  summary:hover{background:var(--c-background)}
+  /* 「その他:」の行は、行全体で色を変える(中のボタンだけが変わらないように) */
+  .opt-other>.opt:hover{background:transparent;border:0}
+  .opt-other:hover{border-color:var(--c-text)}
+  .opt-other:hover:not(:has(.opt[aria-pressed=true])){background:var(--c-background)}
+  a:hover{text-decoration-thickness:2px}
+}
+
+/* PC: 主ボタンを読みやすい幅に。1列のまま */
+@media (min-width:600px){
+  main{padding-top:var(--s-lg)}
+  .start-actions button{width:auto;min-width:min(20rem,100%)}
+  .print-actions button{width:auto;min-width:min(20rem,100%);align-self:flex-start}
+  .paper.detail .pstatus{grid-template-columns:max-content 1fr max-content 1fr}
+}
+/* PC(1080px 以上): 横の広さを使う。結果は案内と紙の2列。トップ、使い方、質問は1列のまま */
+@media (min-width:1080px){
+  #guide-view{max-width:var(--w-text);margin:0 auto}
+  .start-layout{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:var(--s-lg)}
+  .start-card{margin:0;flex:0 1 36rem;padding:var(--s-md) var(--s-md) var(--s-lg)}
+  .start-sample{display:block;flex:0 0 560px;margin:0}
+  .start-sample figcaption{font-size:var(--fs-small);font-weight:700;line-height:1.75;color:var(--c-text-sub);margin:0 0 var(--s-xs);text-align:center}
+  .brand,main{max-width:calc(var(--w-wide) + 2 * var(--s-md))}
+  .site-footer{max-width:var(--w-wide)}
+  #ask-view{max-width:var(--w-text);margin:0 auto}
+  main:has(>#ask-view:not([hidden])){padding-top:var(--s-md)}
+  #result-view:not([hidden]){display:grid;grid-template-columns:24rem minmax(0,1fr);grid-template-areas:"side paper" "more paper" "disc paper";grid-template-rows:auto auto 1fr;column-gap:var(--s-xl);align-items:start}
+  .result-side{grid-area:side}
+  #paper-entry{grid-area:paper}
+  #paper-entry>#paper{margin-top:0}
+  .result-more{grid-area:more;margin-top:var(--s-lg)}
+  #result-disclaimer{grid-area:disc}
+  .print-actions button{width:100%}
+}
+/* スマホ(600px 未満): 余白を詰める */
+@media (max-width:599.98px){
+  .brand,main{padding-left:var(--s-sm);padding-right:var(--s-sm)}
+  main{padding-top:var(--s-sm)}
+  .site-footer{width:auto;margin-left:var(--s-sm);margin-right:var(--s-sm)}
+  .first-step{padding:var(--s-sm)}
+  .start-card{padding:var(--s-md) var(--s-sm);margin-top:var(--s-xs)}
+  .size-label{display:none}
+  .paper{padding:var(--s-sm)}
+  .pstatus{grid-template-columns:1fr;gap:0}
+  .pstatus dd{padding-left:var(--s-sm);margin-bottom:.25rem}
+}
+}
+
+/* ---- 印刷: 紙(#paper)だけを出す。寸法と文字は、画面の作り直しの前と同じ ---- */
+@page{size:A4;margin:12mm}
+@media print{
+  .site-header,.site-footer,.skip-link,#ask-view,#net,main>:not(#result-view),#result-view>:not(#paper-entry),#paper-entry>:not(#paper){display:none!important}
+  body{margin:0;background:white;color:#000;font:12pt/1.75 system-ui,-apple-system,'Hiragino Sans','Yu Gothic',sans-serif;overflow-wrap:anywhere}
+  h1,h2,h3,h4,p{margin:0 0 .75em}
+  main,#result-view{max-width:none;margin:0;padding:0}#paper-entry{margin:0;padding:0}
+  .paper{background:white;border:0;border-radius:0;padding:0;margin:0;font-size:12pt;line-height:1.34}
+  .paper.detail{font-size:10.5pt;line-height:1.22}
+  .paper h3{font-size:14pt;line-height:1.3;margin:0}.paper h4{font-size:1em;margin:0 0 2px;line-height:inherit;border-bottom:1px solid #1e2b2f}
+  .paper p,.paper ul,.paper ol,.paper dl{margin:2px 0}
+  .pdate,.pnote,.pfooter{color:#000;font-size:.9em}
+  .psec{margin:6px 0;break-inside:avoid}
+  .pstatus{display:grid;grid-template-columns:max-content 1fr;gap:0 12px}.pstatus dt{font-size:inherit;font-weight:700}.pstatus dd{padding:0;margin:0}
+  .paper.detail .pstatus{grid-template-columns:max-content 1fr max-content 1fr}
+  .checks{list-style:none;padding:0}
+  /* 手書き欄は、両方の版で、高さを9mmに固定(手で書くための高さ。詰めない) */
+  .hw,.paper.detail .hw{display:flex;align-items:flex-end;gap:8px;height:9mm;margin:0}
+  .paper .hw>span:first-child{flex:none;width:7.5em}
+  .rule{flex:1;min-width:20px;border-bottom:1px solid #1e2b2f;min-height:1.3em}
+  .ghost{visibility:hidden}
+  .pfooter{border-top:1px solid #1e2b2f;padding-top:4px;margin-top:10px}
+  .paper.detail .psec{margin:4px 0}
+  .paper.detail p,.paper.detail ul,.paper.detail ol,.paper.detail dl{margin:1px 0}
+  .paper .checks.bring{columns:2;column-gap:12px}
+  .paper .checks li{break-inside:avoid}
+  a{color:#000;text-decoration:none}
+}
